@@ -1,6 +1,7 @@
 import {
   ROTULO_STATUS,
   TRANSICOES,
+  WHATSAPP,
   formatarPreco,
   type PedidoAdmin,
   type StatusPedido,
@@ -14,6 +15,22 @@ const ACAO: Partial<Record<StatusPedido, string>> = {
   entregue: "Entregue",
   cancelado: "Cancelar",
 };
+
+/** Link do WhatsApp do cliente com uma saudação pronta (a mensagem muda quando o pedido está pronto). */
+function whatsappDoCliente(pedido: PedidoAdmin): string | null {
+  const numero = pedido.clienteTelefone;
+  if (!numero || !WHATSAPP.test(numero)) return null;
+  const nome = pedido.clienteNome?.trim().split(/\s+/)[0];
+  const ola = nome ? `Olá, ${nome}!` : "Olá!";
+  let texto = `${ola} Aqui é da Panificadora Amparo, sobre o seu pedido ${pedido.codigo}.`;
+  if (pedido.status === "pronto") {
+    texto =
+      pedido.tipo === "entrega"
+        ? `${ola} Seu pedido ${pedido.codigo} da Panificadora Amparo está pronto e vai sair para entrega.`
+        : `${ola} Seu pedido ${pedido.codigo} da Panificadora Amparo está pronto para retirada.`;
+  }
+  return `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`;
+}
 
 const TIPO: Record<PedidoAdmin["tipo"], string> = {
   mesa: "Mesa",
@@ -156,6 +173,25 @@ export function Pedidos() {
                     <a href={`tel:+${pedido.clienteTelefone}`}>
                       {pedido.clienteTelefone.replace(/^55/, "")}
                     </a>
+                    {(() => {
+                      const link = whatsappDoCliente(pedido);
+                      return (
+                        link && (
+                          <a
+                            className="botao-whats"
+                            href={link}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            WhatsApp
+                            <span className="oculto">
+                              {" "}
+                              do cliente do pedido {pedido.codigo} (abre em nova aba)
+                            </span>
+                          </a>
+                        )
+                      );
+                    })()}
                   </dd>
                 </>
               )}

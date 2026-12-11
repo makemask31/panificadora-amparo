@@ -748,3 +748,26 @@ ul {
     color: #fff;
   }
 }
+
+/* ---------- WhatsApp do cliente ---------- */
+.botao-whats {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-left: 10px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: #1b7a43;
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.botao-whats:hover {
+  background: #145e33;
+}
+
+.botao-whats:focus-visible {
+  outline: 3px solid var(--cor-azul);
+  outline-offset: 2px;
+}
