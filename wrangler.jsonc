@@ -15,7 +15,7 @@
       "binding": "DB",
       "database_name": "panificadora-amparo",
       // Trocar pelo id real depois de `npx wrangler d1 create panificadora-amparo` (ver docs/DEPLOY.md).
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "941f906a-e565-4c4c-af1d-1845c36a00bd",
       "migrations_dir": "db/migrations",
     },
   ],
