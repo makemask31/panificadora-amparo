@@ -78,7 +78,8 @@ no painel (Fase 3); até lá, não cadastre mesas à mão.
 2. Domínio do cardápio com os caminhos `/admin` e `/api/admin`.
 3. Política: só os e-mails da equipe da padaria (login por código no e-mail ou Google).
 4. Copie o **Application Audience (AUD) tag** e o domínio da equipe (`<equipe>.cloudflareaccess.com`).
-5. No Worker: **Settings → Variables**, preencha `ACCESS_TEAM_DOMAIN` e `ACCESS_AUD`.
+5. Preencha `ACCESS_TEAM_DOMAIN` e `ACCESS_AUD` em `vars` no `wrangler.jsonc` (não são segredos) e faça o deploy.
+   Não use o painel do Worker para isso: cada deploy sobrescreve as variáveis com as do `wrangler.jsonc`.
 
 Enquanto essas variáveis estiverem vazias, o painel fica fechado para todo mundo (falha fechada).
 `DEV_ADMIN_BYPASS` deve ficar vazio em produção; mesmo preenchido, só vale em `localhost`.

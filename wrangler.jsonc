@@ -40,7 +40,7 @@
     "DEV_ADMIN_BYPASS": "",
     // Chave PÚBLICA do Turnstile. A chave secreta vai como secret: `npx wrangler secret put TURNSTILE_SECRET`.
     // Sem as duas, a API recusa pedidos fora de localhost (falha fechada).
-    "TURNSTILE_SITE_KEY": "",
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAGqZvXnsvX89yfUg",
     // "desenvolvimento" só no .dev.vars. Em produção, nenhum atalho local funciona.
     "AMBIENTE": "producao",
   },
