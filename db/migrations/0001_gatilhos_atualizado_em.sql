@@ -1,0 +1,10 @@
+-- SQLite não tem "ON UPDATE": estes gatilhos mantêm atualizado_em correto em todo UPDATE,
+-- mesmo se o código esquecer de preencher. Só agem quando o UPDATE não mexeu na coluna
+-- (recursive_triggers fica desligado, então o UPDATE interno não dispara de novo).
+CREATE TRIGGER `categorias_atualizado_em_tg` AFTER UPDATE ON `categorias` FOR EACH ROW WHEN NEW.atualizado_em = OLD.atualizado_em BEGIN UPDATE `categorias` SET atualizado_em = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = NEW.id; END;--> statement-breakpoint
+CREATE TRIGGER `produtos_atualizado_em_tg` AFTER UPDATE ON `produtos` FOR EACH ROW WHEN NEW.atualizado_em = OLD.atualizado_em BEGIN UPDATE `produtos` SET atualizado_em = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = NEW.id; END;--> statement-breakpoint
+CREATE TRIGGER `grupos_opcao_atualizado_em_tg` AFTER UPDATE ON `grupos_opcao` FOR EACH ROW WHEN NEW.atualizado_em = OLD.atualizado_em BEGIN UPDATE `grupos_opcao` SET atualizado_em = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = NEW.id; END;--> statement-breakpoint
+CREATE TRIGGER `reels_atualizado_em_tg` AFTER UPDATE ON `reels` FOR EACH ROW WHEN NEW.atualizado_em = OLD.atualizado_em BEGIN UPDATE `reels` SET atualizado_em = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = NEW.id; END;--> statement-breakpoint
+CREATE TRIGGER `zonas_entrega_atualizado_em_tg` AFTER UPDATE ON `zonas_entrega` FOR EACH ROW WHEN NEW.atualizado_em = OLD.atualizado_em BEGIN UPDATE `zonas_entrega` SET atualizado_em = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = NEW.id; END;--> statement-breakpoint
+CREATE TRIGGER `pedidos_atualizado_em_tg` AFTER UPDATE ON `pedidos` FOR EACH ROW WHEN NEW.atualizado_em = OLD.atualizado_em BEGIN UPDATE `pedidos` SET atualizado_em = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = NEW.id; END;--> statement-breakpoint
+CREATE TRIGGER `configuracoes_atualizado_em_tg` AFTER UPDATE ON `configuracoes` FOR EACH ROW WHEN NEW.atualizado_em = OLD.atualizado_em BEGIN UPDATE `configuracoes` SET atualizado_em = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE chave = NEW.chave; END;

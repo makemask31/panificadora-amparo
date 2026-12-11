@@ -1,0 +1,86 @@
+import { Hono, type Context } from "hono";
+import { criarDb } from "./db/cliente";
+import { exigirAcesso } from "./middleware/acesso";
+import { cabecalhosSeguranca } from "./middleware/seguranca";
+import { rotasAdmin } from "./routes/admin";
+import { rotasPublicas } from "./routes/publico";
+import { anonimizarPedidosAntigos } from "./services/lgpd";
+import { servirMidia } from "./services/midia";
+import type { AppEnv } from "./tipos";
+
+/**
+ * Entrada do Worker. As páginas e imagens do cardápio são servidas direto pela Cloudflare;
+ * só /api/*, /admin*, /assets/* e /media/* passam por aqui (ver run_worker_first no wrangler.jsonc).
+ */
+const app = new Hono<AppEnv>();
+
+app.use("*", cabecalhosSeguranca);
+
+// Tudo do painel exige Cloudflare Access, inclusive os arquivos do /admin.
+app.use("/api/admin/*", exigirAcesso);
+app.use("/admin", exigirAcesso);
+app.use("/admin/*", exigirAcesso);
+
+app.route("/api/admin", rotasAdmin);
+app.route("/api", rotasPublicas);
+app.all("/api/*", (c) => c.json({ erro: "nao_encontrado" }, 404));
+
+app.get("/admin", (c) => c.redirect("/admin/", 308));
+app.get("/admin/*", servirAdmin);
+
+// Fotos, vídeos e legendas enviados pelo painel (R2), com suporte a Range para vídeo.
+app.get("/media/*", (c) => servirMidia(c.env.MIDIA, new URL(c.req.url).pathname, c.req.raw));
+
+// Arquivos com hash do cardápio. Passam pelo Worker só para um arquivo inexistente virar 404:
+// sem isso, o fallback de SPA devolveria o index.html com o cache de 1 ano dos /assets/,
+// e o navegador ficaria preso a esse erro (ex.: logo depois de um deploy).
+app.get("/assets/*", async (c) => {
+  const resposta = await c.env.ASSETS.fetch(new Request(c.req.url, { method: "GET" }));
+  const tipo = resposta.headers.get("Content-Type") ?? "";
+  if (!resposta.ok || tipo.includes("text/html")) {
+    c.header("Cache-Control", "no-store");
+    return c.text("Não encontrado.", 404);
+  }
+  return resposta;
+});
+
+app.notFound((c) => c.json({ erro: "nao_encontrado" }, 404));
+
+app.onError((erro, c) => {
+  // Nunca devolve detalhes internos ao cliente.
+  // Só o tipo do erro: a mensagem de erro do banco traz os parâmetros da query
+  // (nome, telefone, endereço do cliente) e os logs não passam pela limpeza da LGPD.
+  console.error("erro_interno", erro.name);
+  return c.json({ erro: "erro_interno" }, 500);
+});
+
+const ARQUIVO = /\.[a-z0-9]+$/i;
+
+async function servirAdmin(c: Context<AppEnv>): Promise<Response> {
+  const url = new URL(c.req.url);
+  const ehArquivo = ARQUIVO.test(url.pathname);
+  const alvo = ehArquivo ? url : new URL("/admin/", url);
+  const original = await c.env.ASSETS.fetch(new Request(alvo, { method: "GET" }));
+
+  // Com o fallback de SPA, um arquivo inexistente voltaria como o index.html do cardápio.
+  const tipo = original.headers.get("Content-Type") ?? "";
+  if (!original.ok || (ehArquivo && tipo.includes("text/html"))) {
+    return c.text("Não encontrado.", 404);
+  }
+
+  const resposta = new Response(original.body, original);
+  resposta.headers.set("X-Robots-Tag", "noindex, nofollow");
+  resposta.headers.set(
+    "Cache-Control",
+    url.pathname.startsWith("/admin/assets/") ? "private, max-age=31536000, immutable" : "no-store",
+  );
+  return resposta;
+}
+
+export default {
+  fetch: app.fetch,
+  // Cron diário (wrangler.jsonc → triggers): apaga dados pessoais de pedidos antigos (LGPD).
+  scheduled(_evento, env, ctx) {
+    ctx.waitUntil(anonimizarPedidosAntigos(criarDb(env.DB)));
+  },
+} satisfies ExportedHandler<Env>;

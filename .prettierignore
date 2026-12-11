@@ -1,0 +1,9 @@
+dist/
+.wrangler/
+coverage/
+node_modules/
+package-lock.json
+worker/worker-configuration.d.ts
+db/migrations/meta/
+*.svg
+*.webp

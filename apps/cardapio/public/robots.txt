@@ -1,0 +1,3 @@
+# Pré-lançamento: nada indexado até a Panificadora Amparo aprovar (Fase 5).
+User-agent: *
+Disallow: /

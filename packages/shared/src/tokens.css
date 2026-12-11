@@ -1,0 +1,51 @@
+/*
+ * Design tokens — identidade da proposta "STS x Panificadora Amparo" (seção 04).
+ * Fonte única para o cardápio e o painel.
+ */
+:root {
+  /* Cores */
+  --cor-creme: #faf6ec;
+  --cor-creme-2: #f3ebd8;
+  --cor-trigo: #c99a3e;
+  --cor-trigo-escuro: #8f6820;
+  --cor-trigo-claro: #ebd7a4;
+  --cor-azul: #1f3f86;
+  --cor-azul-escuro: #16306a;
+  --cor-azul-claro: #e9effa;
+  --cor-chocolate: #3a2218;
+  --cor-chocolate-2: #6a5042;
+  --cor-morango: #d1455a;
+  /* Variação para texto/fundo pequeno com contraste AA (5,7:1 com branco). */
+  --cor-morango-escuro: #b8364a;
+  --cor-branco: #ffffff;
+
+  /* Tipografia (auto-hospedada via @fontsource; nada carregado de terceiros) */
+  --fonte-titulo: "Fraunces Variable", "Fraunces", Georgia, serif;
+  --fonte-script: "Great Vibes", "Fraunces Variable", Georgia, serif;
+  --fonte-texto:
+    "Manrope Variable", "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  /* Espaçamento */
+  --espaco-1: 4px;
+  --espaco-2: 8px;
+  --espaco-3: 12px;
+  --espaco-4: 16px;
+  --espaco-5: 24px;
+  --espaco-6: 32px;
+  --espaco-7: 48px;
+
+  /* Raios */
+  --raio-p: 12px;
+  --raio-m: 20px;
+  --raio-g: 26px;
+  --raio-pilula: 999px;
+
+  /* Sombras */
+  --sombra-cartao: 0 10px 22px -16px rgb(58 34 24 / 0.45);
+  --sombra-foto: 0 14px 24px -16px rgb(58 34 24 / 0.6);
+  --sombra-cta: 0 14px 24px -14px rgb(31 63 134 / 0.8);
+
+  /* Movimento */
+  --curva: cubic-bezier(0.2, 0.7, 0.1, 1);
+  --curva-gaveta: cubic-bezier(0.2, 0.8, 0.1, 1);
+}

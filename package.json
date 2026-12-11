@@ -1,0 +1,45 @@
+{
+  "name": "panificadora-amparo",
+  "private": true,
+  "description": "Cardápio digital da Panificadora Amparo (Amparo/SP) — STS Scalari Tech System",
+  "type": "module",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*",
+    "worker"
+  ],
+  "scripts": {
+    "build": "npm run build -w @amparo/cardapio && npm run build -w @amparo/admin",
+    "dev": "npm run build && wrangler dev",
+    "dev:cardapio": "npm run dev -w @amparo/cardapio",
+    "lint": "eslint . --max-warnings=0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "npm run cf-typegen && npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "check": "npm run lint && npm run format:check && npm run typecheck && npm run test && npm run build",
+    "cf-typegen": "wrangler types worker/worker-configuration.d.ts --strict-vars=false",
+    "db:migrate:local": "wrangler d1 migrations apply DB --local",
+    "db:seed:local": "wrangler d1 execute DB --local --file=db/seed/seed.sql",
+    "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
+    "db:seed:remote": "wrangler d1 execute DB --remote --file=db/seed/seed.sql",
+    "db:generate": "drizzle-kit generate --config worker/drizzle.config.ts",
+    "deploy": "npm run build && npm run db:migrate:remote && wrangler deploy"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@types/node": "^26.6.12",
+    "eslint": "^9.39.5",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^4.1.12",
+    "wrangler": "^4.173.0"
+  }
+}

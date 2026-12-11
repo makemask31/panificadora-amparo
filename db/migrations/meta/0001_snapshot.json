@@ -1,0 +1,1414 @@
+{
+  "id": "edde016e-1607-45a0-99e4-fa6872e847c5",
+  "prevId": "21465197-aced-4f95-abc0-4611de9b211c",
+  "version": "6",
+  "dialect": "sqlite",
+  "tables": {
+    "auditoria_admin": {
+      "name": "auditoria_admin",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "acao": {
+          "name": "acao",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "entidade": {
+          "name": "entidade",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "entidade_id": {
+          "name": "entidade_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "antes_json": {
+          "name": "antes_json",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "depois_json": {
+          "name": "depois_json",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "criado_em": {
+          "name": "criado_em",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+        }
+      },
+      "indexes": {
+        "auditoria_admin_criado_ix": {
+          "name": "auditoria_admin_criado_ix",
+          "columns": [
+            "criado_em"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "auditoria_admin_acao_ck": {
+          "name": "auditoria_admin_acao_ck",
+          "value": "acao in ('criar', 'editar', 'excluir', 'status', 'imprimir')"
+        },
+        "auditoria_admin_json_ck": {
+          "name": "auditoria_admin_json_ck",
+          "value": "(antes_json is null or json_valid(antes_json)) and (depois_json is null or json_valid(depois_json))"
+        }
+      }
+    },
+    "categorias": {
+      "name": "categorias",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "nome": {
+          "name": "nome",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "slug": {
+          "name": "slug",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "exibicao": {
+          "name": "exibicao",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'lista'"
+        },
+        "ordem": {
+          "name": "ordem",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "ativa": {
+          "name": "ativa",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": true
+        },
+        "criado_em": {
+          "name": "criado_em",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+        },
+        "atualizado_em": {
+          "name": "atualizado_em",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+        }
+      },
+      "indexes": {
+        "categorias_slug_unique": {
+          "name": "categorias_slug_unique",
+          "columns": [
+            "slug"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "categorias_nome_ck": {
+          "name": "categorias_nome_ck",
+          "value": "length(nome) between 1 and 60"
+        },
+        "categorias_slug_ck": {
+          "name": "categorias_slug_ck",
+          "value": "length(slug) between 1 and 60 and slug not glob '*[^a-z0-9-]*'"
+        },
+        "categorias_exibicao_ck": {
+          "name": "categorias_exibicao_ck",
+          "value": "exibicao in ('lista', 'carrossel')"
+        },
+        "categorias_ativa_ck": {
+          "name": "categorias_ativa_ck",
+          "value": "ativa in (0, 1)"
+        }
+      }
+    },
+    "configuracoes": {
+      "name": "configuracoes",
+      "columns": {
+        "chave": {
+          "name": "chave",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "valor": {
+          "name": "valor",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "atualizado_em": {
+          "name": "atualizado_em",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "configuracoes_chave_ck": {
+          "name": "configuracoes_chave_ck",
+          "value": "length(chave) between 1 and 40 and chave not glob '*[^a-z_]*'"
+        },
+        "configuracoes_valor_ck": {
+          "name": "configuracoes_valor_ck",
+          "value": "length(valor) <= 2000"
+        }
+      }
+    },
+    "grupos_opcao": {
+      "name": "grupos_opcao",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "nome": {
+          "name": "nome",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "min_escolhas": {
+          "name": "min_escolhas",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "max_escolhas": {
+          "name": "max_escolhas",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 1
+        },
+        "criado_em": {
+          "name": "criado_em",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+        },
+        "atualizado_em": {
+          "name": "atualizado_em",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+        }
+      },
+      "indexes": {
+        "grupos_opcao_nome_unique": {
+          "name": "grupos_opcao_nome_unique",
+          "columns": [
+            "nome"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "grupos_opcao_nome_ck": {
+          "name": "grupos_opcao_nome_ck",
+          "value": "length(nome) between 1 and 40"
+        },
+        "grupos_opcao_escolhas_ck": {
+          "name": "grupos_opcao_escolhas_ck",
+          "value": "min_escolhas >= 0 and max_escolhas >= 1 and max_escolhas >= min_escolhas and max_escolhas <= 20"
+        }
+      }
+    },
+    "mesas": {
+      "name": "mesas",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "numero": {
+          "name": "numero",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "token": {
+          "name": "token",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "ativa": {
+          "name": "ativa",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": true
+        },
+        "criado_em": {
+          "name": "criado_em",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+        }
+      },
+      "indexes": {
+        "mesas_numero_unique": {
+          "name": "mesas_numero_unique",
+          "columns": [
+            "numero"
+          ],
+          "isUnique": true
+        },
+        "mesas_token_unique": {
+          "name": "mesas_token_unique",
+          "columns": [
+            "token"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "mesas_numero_ck": {
+          "name": "mesas_numero_ck",
+          "value": "numero between 1 and 999"
+        },
+        "mesas_token_ck": {
+          "name": "mesas_token_ck",
+          "value": "length(token) = 32 and token not glob '*[^0-9a-f]*'"
+        },
+        "mesas_ativa_ck": {
+          "name": "mesas_ativa_ck",
+          "value": "ativa in (0, 1)"
+        }
+      }
+    },
+    "opcoes": {
+      "name": "opcoes",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "grupo_id": {
+          "name": "grupo_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "nome": {
+          "name": "nome",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "acrescimo_centavos": {
+          "name": "acrescimo_centavos",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "ordem": {
+          "name": "ordem",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "ativa": {
+          "name": "ativa",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": true
+        }
+      },
+      "indexes": {
+        "opcoes_grupo_nome_ux": {
+          "name": "opcoes_grupo_nome_ux",
+          "columns": [
+            "grupo_id",
+            "nome"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "opcoes_grupo_id_grupos_opcao_id_fk": {
+          "name": "opcoes_grupo_id_grupos_opcao_id_fk",
+          "tableFrom": "opcoes",
+          "columnsFrom": [
+            "grupo_id"
+          ],
+          "tableTo": "grupos_opcao",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "opcoes_nome_ck": {
+          "name": "opcoes_nome_ck",
+          "value": "length(nome) between 1 and 80"
+        },
+        "opcoes_acrescimo_ck": {
+          "name": "opcoes_acrescimo_ck",
+          "value": "acrescimo_centavos between 0 and 1000000"
+        },
+        "opcoes_ativa_ck": {
+          "name": "opcoes_ativa_ck",
+          "value": "ativa in (0, 1)"
+        }
+      }
+    },
+    "pedido_itens": {
+      "name": "pedido_itens",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "pedido_id": {
+          "name": "pedido_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "produto_id": {
+          "name": "produto_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "nome_produto": {
+          "name": "nome_produto",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "preco_unitario_centavos": {
+          "name": "preco_unitario_centavos",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "quantidade": {
+          "name": "quantidade",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "opcoes_json": {
+          "name": "opcoes_json",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'[]'"
+        },
+        "observacao": {
+          "name": "observacao",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "total_centavos": {
+          "name": "total_centavos",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "pedido_itens_pedido_ix": {
+          "name": "pedido_itens_pedido_ix",
+          "columns": [
+            "pedido_id"
+          ],
+          "isUnique": false
+        },
+        "pedido_itens_produto_ix": {
+          "name": "pedido_itens_produto_ix",
+          "columns": [
+            "produto_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "pedido_itens_pedido_id_pedidos_id_fk": {
+          "name": "pedido_itens_pedido_id_pedidos_id_fk",
+          "tableFrom": "pedido_itens",
+          "columnsFrom": [
+            "pedido_id"
+          ],
+          "tableTo": "pedidos",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        },
+        "pedido_itens_produto_id_produtos_id_fk": {
+          "name": "pedido_itens_produto_id_produtos_id_fk",
+          "tableFrom": "pedido_itens",
+          "columnsFrom": [
+            "produto_id"
+          ],
+          "tableTo": "produtos",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "set null"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "pedido_itens_nome_ck": {
+          "name": "pedido_itens_nome_ck",
+          "value": "length(nome_produto) between 1 and 120"
+        },
+        "pedido_itens_qtd_ck": {
+          "name": "pedido_itens_qtd_ck",
+          "value": "quantidade between 1 and 99"
+        },
+        "pedido_itens_valores_ck": {
+          "name": "pedido_itens_valores_ck",
+          "value": "(preco_unitario_centavos is null and total_centavos is null) or (preco_unitario_centavos is not null and total_centavos is not null and preco_unitario_centavos between 0 and 1000000 and total_centavos = preco_unitario_centavos * quantidade)"
+        },
+        "pedido_itens_opcoes_ck": {
+          "name": "pedido_itens_opcoes_ck",
+          "value": "json_valid(opcoes_json) and json_type(opcoes_json) = 'array' and length(opcoes_json) <= 2000"
+        },
+        "pedido_itens_obs_ck": {
+          "name": "pedido_itens_obs_ck",
+          "value": "observacao is null or length(observacao) <= 200"
+        }
+      }
+    },
+    "pedidos": {
+      "name": "pedidos",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "codigo": {
+          "name": "codigo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "chave_idempotencia": {
+          "name": "chave_idempotencia",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "tipo": {
+          "name": "tipo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'novo'"
+        },
+        "mesa_id": {
+          "name": "mesa_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "cliente_nome": {
+          "name": "cliente_nome",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "cliente_telefone": {
+          "name": "cliente_telefone",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "endereco": {
+          "name": "endereco",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "referencia": {
+          "name": "referencia",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "zona_id": {
+          "name": "zona_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "data_desejada": {
+          "name": "data_desejada",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "observacoes": {
+          "name": "observacoes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "subtotal_centavos": {
+          "name": "subtotal_centavos",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "taxa_entrega_centavos": {
+          "name": "taxa_entrega_centavos",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "total_centavos": {
+          "name": "total_centavos",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "impresso_em": {
+          "name": "impresso_em",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "anonimizado_em": {
+          "name": "anonimizado_em",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "criado_em": {
+          "name": "criado_em",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+        },
+        "atualizado_em": {
+          "name": "atualizado_em",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+        }
+      },
+      "indexes": {
+        "pedidos_codigo_unique": {
+          "name": "pedidos_codigo_unique",
+          "columns": [
+            "codigo"
+          ],
+          "isUnique": true
+        },
+        "pedidos_idempotencia_ux": {
+          "name": "pedidos_idempotencia_ux",
+          "columns": [
+            "chave_idempotencia"
+          ],
+          "where": "chave_idempotencia is not null",
+          "isUnique": true
+        },
+        "pedidos_status_criado_ix": {
+          "name": "pedidos_status_criado_ix",
+          "columns": [
+            "status",
+            "criado_em"
+          ],
+          "isUnique": false
+        },
+        "pedidos_criado_ix": {
+          "name": "pedidos_criado_ix",
+          "columns": [
+            "criado_em"
+          ],
+          "isUnique": false
+        },
+        "pedidos_anonimizar_ix": {
+          "name": "pedidos_anonimizar_ix",
+          "columns": [
+            "criado_em"
+          ],
+          "where": "anonimizado_em is null",
+          "isUnique": false
+        },
+        "pedidos_mesa_ix": {
+          "name": "pedidos_mesa_ix",
+          "columns": [
+            "mesa_id"
+          ],
+          "isUnique": false
+        },
+        "pedidos_zona_ix": {
+          "name": "pedidos_zona_ix",
+          "columns": [
+            "zona_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "pedidos_mesa_id_mesas_id_fk": {
+          "name": "pedidos_mesa_id_mesas_id_fk",
+          "tableFrom": "pedidos",
+          "columnsFrom": [
+            "mesa_id"
+          ],
+          "tableTo": "mesas",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "restrict"
+        },
+        "pedidos_zona_id_zonas_entrega_id_fk": {
+          "name": "pedidos_zona_id_zonas_entrega_id_fk",
+          "tableFrom": "pedidos",
+          "columnsFrom": [
+            "zona_id"
+          ],
+          "tableTo": "zonas_entrega",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "restrict"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "pedidos_codigo_ck": {
+          "name": "pedidos_codigo_ck",
+          "value": "length(codigo) between 6 and 12 and codigo not glob '*[^A-Z0-9]*'"
+        },
+        "pedidos_idempotencia_ck": {
+          "name": "pedidos_idempotencia_ck",
+          "value": "chave_idempotencia is null or length(chave_idempotencia) between 16 and 64"
+        },
+        "pedidos_tipo_ck": {
+          "name": "pedidos_tipo_ck",
+          "value": "tipo in ('mesa', 'retirada', 'entrega')"
+        },
+        "pedidos_status_ck": {
+          "name": "pedidos_status_ck",
+          "value": "status in ('novo', 'preparo', 'pronto', 'entregue', 'cancelado')"
+        },
+        "pedidos_mesa_ck": {
+          "name": "pedidos_mesa_ck",
+          "value": "tipo <> 'mesa' or mesa_id is not null"
+        },
+        "pedidos_entrega_ck": {
+          "name": "pedidos_entrega_ck",
+          "value": "tipo <> 'entrega' or zona_id is not null and (anonimizado_em is not null or (endereco is not null and cliente_telefone is not null))"
+        },
+        "pedidos_anonimizado_ck": {
+          "name": "pedidos_anonimizado_ck",
+          "value": "anonimizado_em is null or (cliente_nome is null and cliente_telefone is null and endereco is null and referencia is null and observacoes is null and data_desejada is null)"
+        },
+        "pedidos_textos_ck": {
+          "name": "pedidos_textos_ck",
+          "value": "(cliente_nome is null or length(cliente_nome) <= 80) and (cliente_telefone is null or length(cliente_telefone) <= 20) and (endereco is null or length(endereco) <= 200) and (referencia is null or length(referencia) <= 80) and (observacoes is null or length(observacoes) <= 500) and (data_desejada is null or length(data_desejada) <= 40)"
+        },
+        "pedidos_valores_ck": {
+          "name": "pedidos_valores_ck",
+          "value": "taxa_entrega_centavos between 0 and 100000 and ((subtotal_centavos is null and total_centavos is null) or (subtotal_centavos is not null and total_centavos is not null and subtotal_centavos between 0 and 1000000 and total_centavos = subtotal_centavos + taxa_entrega_centavos))"
+        }
+      }
+    },
+    "produto_grupos_opcao": {
+      "name": "produto_grupos_opcao",
+      "columns": {
+        "produto_id": {
+          "name": "produto_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "grupo_id": {
+          "name": "grupo_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "ordem": {
+          "name": "ordem",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        }
+      },
+      "indexes": {
+        "produto_grupos_opcao_grupo_ix": {
+          "name": "produto_grupos_opcao_grupo_ix",
+          "columns": [
+            "grupo_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "produto_grupos_opcao_produto_id_produtos_id_fk": {
+          "name": "produto_grupos_opcao_produto_id_produtos_id_fk",
+          "tableFrom": "produto_grupos_opcao",
+          "columnsFrom": [
+            "produto_id"
+          ],
+          "tableTo": "produtos",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        },
+        "produto_grupos_opcao_grupo_id_grupos_opcao_id_fk": {
+          "name": "produto_grupos_opcao_grupo_id_grupos_opcao_id_fk",
+          "tableFrom": "produto_grupos_opcao",
+          "columnsFrom": [
+            "grupo_id"
+          ],
+          "tableTo": "grupos_opcao",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {
+        "produto_grupos_opcao_produto_id_grupo_id_pk": {
+          "columns": [
+            "produto_id",
+            "grupo_id"
+          ],
+          "name": "produto_grupos_opcao_produto_id_grupo_id_pk"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "produtos": {
+      "name": "produtos",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "categoria_id": {
+          "name": "categoria_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "nome": {
+          "name": "nome",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "descricao": {
+          "name": "descricao",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "composicao": {
+          "name": "composicao",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "medida": {
+          "name": "medida",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "preco_centavos": {
+          "name": "preco_centavos",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "foto": {
+          "name": "foto",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "sob_encomenda": {
+          "name": "sob_encomenda",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "disponivel": {
+          "name": "disponivel",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": true
+        },
+        "ordem": {
+          "name": "ordem",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "excluido_em": {
+          "name": "excluido_em",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "criado_em": {
+          "name": "criado_em",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+        },
+        "atualizado_em": {
+          "name": "atualizado_em",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+        }
+      },
+      "indexes": {
+        "produtos_categoria_ordem_ix": {
+          "name": "produtos_categoria_ordem_ix",
+          "columns": [
+            "categoria_id",
+            "ordem"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "produtos_categoria_id_categorias_id_fk": {
+          "name": "produtos_categoria_id_categorias_id_fk",
+          "tableFrom": "produtos",
+          "columnsFrom": [
+            "categoria_id"
+          ],
+          "tableTo": "categorias",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "restrict"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "produtos_nome_ck": {
+          "name": "produtos_nome_ck",
+          "value": "length(nome) between 1 and 120"
+        },
+        "produtos_descricao_ck": {
+          "name": "produtos_descricao_ck",
+          "value": "length(descricao) <= 600"
+        },
+        "produtos_composicao_ck": {
+          "name": "produtos_composicao_ck",
+          "value": "composicao is null or length(composicao) <= 200"
+        },
+        "produtos_medida_ck": {
+          "name": "produtos_medida_ck",
+          "value": "medida is null or length(medida) <= 40"
+        },
+        "produtos_preco_ck": {
+          "name": "produtos_preco_ck",
+          "value": "preco_centavos is null or (preco_centavos between 0 and 1000000)"
+        },
+        "produtos_foto_ck": {
+          "name": "produtos_foto_ck",
+          "value": "foto is null or ((foto glob '/img/*' or foto glob '/media/*') and foto not like '%..%' and length(foto) <= 200)"
+        },
+        "produtos_bool_ck": {
+          "name": "produtos_bool_ck",
+          "value": "sob_encomenda in (0, 1) and disponivel in (0, 1)"
+        }
+      }
+    },
+    "reels": {
+      "name": "reels",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "titulo": {
+          "name": "titulo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "video": {
+          "name": "video",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "poster": {
+          "name": "poster",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "legenda": {
+          "name": "legenda",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "produto_id": {
+          "name": "produto_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "ordem": {
+          "name": "ordem",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "ativo": {
+          "name": "ativo",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": true
+        },
+        "criado_em": {
+          "name": "criado_em",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+        },
+        "atualizado_em": {
+          "name": "atualizado_em",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+        }
+      },
+      "indexes": {
+        "reels_ativo_ordem_ix": {
+          "name": "reels_ativo_ordem_ix",
+          "columns": [
+            "ativo",
+            "ordem"
+          ],
+          "isUnique": false
+        },
+        "reels_produto_ix": {
+          "name": "reels_produto_ix",
+          "columns": [
+            "produto_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "reels_produto_id_produtos_id_fk": {
+          "name": "reels_produto_id_produtos_id_fk",
+          "tableFrom": "reels",
+          "columnsFrom": [
+            "produto_id"
+          ],
+          "tableTo": "produtos",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "set null"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "reels_titulo_ck": {
+          "name": "reels_titulo_ck",
+          "value": "length(titulo) between 1 and 80"
+        },
+        "reels_video_ck": {
+          "name": "reels_video_ck",
+          "value": "video glob '/media/*' and video not like '%..%' and length(video) <= 200"
+        },
+        "reels_poster_ck": {
+          "name": "reels_poster_ck",
+          "value": "poster is null or ((poster glob '/img/*' or poster glob '/media/*') and poster not like '%..%' and length(poster) <= 200)"
+        },
+        "reels_legenda_ck": {
+          "name": "reels_legenda_ck",
+          "value": "legenda is null or (legenda glob '/media/legendas/*.vtt' and legenda not like '%..%' and length(legenda) <= 200)"
+        },
+        "reels_ativo_ck": {
+          "name": "reels_ativo_ck",
+          "value": "ativo in (0, 1)"
+        }
+      }
+    },
+    "usuarios_admin": {
+      "name": "usuarios_admin",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "papel": {
+          "name": "papel",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "ativo": {
+          "name": "ativo",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": true
+        },
+        "criado_em": {
+          "name": "criado_em",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+        }
+      },
+      "indexes": {
+        "usuarios_admin_email_unique": {
+          "name": "usuarios_admin_email_unique",
+          "columns": [
+            "email"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "usuarios_admin_email_ck": {
+          "name": "usuarios_admin_email_ck",
+          "value": "email = lower(email) and email like '%_@_%._%' and length(email) <= 254"
+        },
+        "usuarios_admin_papel_ck": {
+          "name": "usuarios_admin_papel_ck",
+          "value": "papel in ('dono', 'cozinha')"
+        },
+        "usuarios_admin_ativo_ck": {
+          "name": "usuarios_admin_ativo_ck",
+          "value": "ativo in (0, 1)"
+        }
+      }
+    },
+    "zonas_entrega": {
+      "name": "zonas_entrega",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "bairro": {
+          "name": "bairro",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "taxa_centavos": {
+          "name": "taxa_centavos",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "ordem": {
+          "name": "ordem",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "ativa": {
+          "name": "ativa",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": true
+        },
+        "criado_em": {
+          "name": "criado_em",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+        },
+        "atualizado_em": {
+          "name": "atualizado_em",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+        }
+      },
+      "indexes": {
+        "zonas_entrega_bairro_unique": {
+          "name": "zonas_entrega_bairro_unique",
+          "columns": [
+            "bairro"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "zonas_bairro_ck": {
+          "name": "zonas_bairro_ck",
+          "value": "length(bairro) between 1 and 80"
+        },
+        "zonas_taxa_ck": {
+          "name": "zonas_taxa_ck",
+          "value": "taxa_centavos between 0 and 100000"
+        },
+        "zonas_ativa_ck": {
+          "name": "zonas_ativa_ck",
+          "value": "ativa in (0, 1)"
+        }
+      }
+    }
+  },
+  "views": {},
+  "enums": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  },
+  "internal": {
+    "indexes": {}
+  }
+}

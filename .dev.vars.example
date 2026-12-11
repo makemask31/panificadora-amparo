@@ -1,0 +1,18 @@
+# Copie para .dev.vars (ignorado pelo git) para rodar localmente.
+# Em produção estes valores são "vars"/"secrets" do Worker, nunca arquivo.
+
+# Cloudflare Access (Fase 3). Ex.: ACCESS_TEAM_DOMAIN=suaequipe.cloudflareaccess.com
+ACCESS_TEAM_DOMAIN=
+ACCESS_AUD=
+
+# Só tem efeito quando a requisição chega em localhost/127.0.0.1:
+# libera o /admin sem Access durante o desenvolvimento.
+DEV_ADMIN_BYPASS=1
+
+# Chave de TESTE pública da Cloudflare (sempre passa): mostra o widget do Turnstile localmente.
+# Em produção use a chave do seu site (ver docs/DEPLOY.md). Sem TURNSTILE_SECRET local,
+# a API aceita pedidos só em localhost.
+TURNSTILE_SITE_KEY=1x00000000000000000000AA
+
+# Libera atalhos de desenvolvimento (só valem junto com localhost).
+AMBIENTE=desenvolvimento
