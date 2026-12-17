@@ -51,6 +51,6 @@
     "TURNSTILE_SITE_KEY": "0x4AAAAAAGqZvXnsvX89yfUg",
     // "desenvolvimento" só no .dev.vars. Em produção, nenhum atalho local funciona.
     "AMBIENTE": "producao",
-    "GOOGLE_CLIENT_ID": "",
+    "GOOGLE_CLIENT_ID": "497539665863-6dggcbrgj1duuo8omtrsccidgetugtus.apps.googleusercontent.com",
   },
 }
