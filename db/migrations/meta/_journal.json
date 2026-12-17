@@ -15,6 +15,13 @@
       "when": 1796953466765,
       "tag": "0001_gatilhos_atualizado_em",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1797522638923,
+      "tag": "0002_contas_clientes",
+      "breakpoints": true
     }
   ]
 }

@@ -8,7 +8,9 @@ import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { criarDb } from "../db/cliente";
 import { ehHostLocal } from "../middleware/acesso";
+import { idDoCliente } from "../middleware/cliente";
 import { carregarCardapio } from "../services/cardapio";
+import { configGoogle } from "../services/google";
 import { ErroPedido, buscarMesa, criarPedido } from "../services/pedidos";
 import { verificarTurnstile } from "../services/turnstile";
 import type { AppEnv } from "../tipos";
@@ -33,6 +35,7 @@ export const rotasPublicas = new Hono<AppEnv>()
     const chave = c.env.TURNSTILE_SITE_KEY.trim();
     const cardapio = await carregarCardapio(criarDb(c.env.DB), {
       turnstileSiteKey: /^[0-9A-Za-z_-]{10,100}$/.test(chave) ? chave : null,
+      loginGoogle: configGoogle(c.env) !== null,
     });
     c.header("Cache-Control", "public, max-age=30");
     return c.json(cardapio);
@@ -127,9 +130,10 @@ export const rotasPublicas = new Hono<AppEnv>()
         );
       }
 
-      // 6. Pedido de fato (preço sempre recalculado no servidor).
+      // 6. Pedido de fato (preço sempre recalculado no servidor). Logado: fica na conta do cliente.
       try {
-        const { resposta, novo } = await criarPedido(criarDb(c.env.DB), pedido);
+        const clienteId = await idDoCliente(c);
+        const { resposta, novo } = await criarPedido(criarDb(c.env.DB), pedido, clienteId);
         return c.json(resposta, novo ? 201 : 200);
       } catch (erro) {
         if (erro instanceof ErroPedido) {

@@ -29,6 +29,12 @@
       "namespace_id": "1001",
       "simple": { "limit": 5, "period": 60 },
     },
+    // Login dos clientes (ida e volta do Google), separado dos pedidos: Wi-Fi compartilhado não trava.
+    {
+      "name": "LIMITE_LOGIN",
+      "namespace_id": "1002",
+      "simple": { "limit": 10, "period": 60 },
+    },
   ],
   // Todo dia às 06:00 UTC: apaga dados pessoais de pedidos com mais de 90 dias (LGPD).
   "triggers": { "crons": ["0 6 * * *"] },
@@ -43,5 +49,6 @@
     "TURNSTILE_SITE_KEY": "0x4AAAAAAGqZvXnsvX89yfUg",
     // "desenvolvimento" só no .dev.vars. Em produção, nenhum atalho local funciona.
     "AMBIENTE": "producao",
+    "GOOGLE_CLIENT_ID": "",
   },
 }

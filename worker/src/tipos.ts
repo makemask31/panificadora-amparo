@@ -10,5 +10,7 @@ export interface AppEnv {
   Bindings: Env;
   Variables: {
     usuarioAdmin: UsuarioAdmin;
+    /** Preenchido pelo `exigirCliente` (área do cliente). */
+    clienteId: number;
   };
 }

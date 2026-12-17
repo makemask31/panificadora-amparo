@@ -35,3 +35,12 @@ export function IconeSom({ ligado }: { ligado: boolean }) {
     </svg>
   );
 }
+
+export function IconeConta() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" className="icone">
+      <circle cx="12" cy="8.5" r="3.6" />
+      <path d="M4.8 19.5c1.3-3.4 4-5 7.2-5s5.9 1.6 7.2 5" />
+    </svg>
+  );
+}

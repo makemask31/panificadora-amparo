@@ -102,6 +102,33 @@ navegador guardaria um erro com cache de 1 ano:
 curl -s -o /dev/null -w "%{http_code}\n" "https://SEU-DOMINIO/assets/nao-existe.js"
 ```
 
+## 6.1. Área do cliente: entrar com Google
+
+Enquanto `GOOGLE_CLIENT_ID` estiver vazio, o botão de conta nem aparece no cardápio.
+
+1. Em [console.cloud.google.com](https://console.cloud.google.com), crie um projeto (ex.: "Panificadora Amparo").
+2. **Google Auth Platform → Branding**: nome do app "Panificadora Amparo", e-mail de suporte e logo.
+3. **Audience**: tipo **External**. Em modo "Testing" só entram os e-mails da lista de testadores;
+   para abrir a todos os clientes, clique em **Publish app** (o Google pede o link da política de privacidade).
+4. **Data access**: só os escopos básicos `openid`, `email` e `profile` (não precisam de verificação).
+5. **Clients → Create client → Web application**, com a URI de redirecionamento autorizada:
+   `https://panificadora-amparo.caioscalari1.workers.dev/api/conta/google/retorno`
+   (com domínio próprio, acrescente `https://SEU-DOMINIO/api/conta/google/retorno`).
+6. O **Client ID** (termina em `.apps.googleusercontent.com`, não é segredo) vai em `GOOGLE_CLIENT_ID`
+   no `wrangler.jsonc`.
+7. O **Client secret** vai só como segredo do Worker (cole quando o comando pedir):
+
+   ```bash
+   npx wrangler secret put GOOGLE_CLIENT_SECRET
+   ```
+
+8. Faça o deploy. O Cloudflare Access precisa proteger **só** `/admin*` e `/api/admin*`: se ele cobrir o site
+   inteiro, a volta do Google (`/api/conta/google/retorno`) também cai no login da Cloudflare.
+
+Como funciona: o login acontece no servidor (código + PKCE + `state` + `nonce`; o `id_token` do Google é
+conferido com as chaves públicas dele). A sessão fica num cookie `__Host-` HttpOnly de 30 dias e o banco guarda
+só o hash do token. O cliente vê, corrige e apaga os próprios dados em "Minha conta → Meus dados".
+
 ## 7. Antes de lançar (Fase 5)
 
 - Remover o `noindex` (`apps/cardapio/index.html`, `robots.txt` e `X-Robots-Tag` em `apps/cardapio/vite.config.ts`).

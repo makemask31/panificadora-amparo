@@ -212,6 +212,77 @@ export const zonasEntrega = sqliteTable(
   ],
 );
 
+/**
+ * Cliente com conta (login com Google). LGPD: só o necessário; o próprio cliente edita e apaga.
+ * `google_sub` é o identificador fixo da conta Google (o e-mail pode mudar).
+ */
+export const clientes = sqliteTable(
+  "clientes",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    googleSub: text("google_sub").notNull().unique(),
+    email: text("email").notNull(),
+    nome: text("nome"),
+    telefone: text("telefone"),
+    ultimoAcessoEm: text("ultimo_acesso_em").notNull().default(agora),
+    criadoEm: criadoEm(),
+    atualizadoEm: atualizadoEm(),
+  },
+  () => [
+    check("clientes_sub_ck", sql`length(google_sub) between 1 and 255`),
+    check("clientes_email_ck", sql`email = lower(email) and length(email) between 3 and 254`),
+    check(
+      "clientes_textos_ck",
+      sql`(nome is null or length(nome) <= 80) and (telefone is null or (length(telefone) between 12 and 13 and telefone not glob '*[^0-9]*'))`,
+    ),
+  ],
+);
+
+export const clienteEnderecos = sqliteTable(
+  "cliente_enderecos",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    clienteId: integer("cliente_id")
+      .notNull()
+      .references(() => clientes.id, { onDelete: "cascade" }),
+    apelido: text("apelido").notNull(),
+    endereco: text("endereco").notNull(),
+    referencia: text("referencia"),
+    /** Bairro atendido; vira `null` se a padaria remover o bairro. */
+    zonaId: integer("zona_id").references(() => zonasEntrega.id, { onDelete: "set null" }),
+    criadoEm: criadoEm(),
+  },
+  (t) => [
+    index("cliente_enderecos_cliente_ix").on(t.clienteId),
+    index("cliente_enderecos_zona_ix").on(t.zonaId),
+    check(
+      "cliente_enderecos_textos_ck",
+      sql`length(apelido) between 1 and 30 and length(endereco) between 1 and 200 and (referencia is null or length(referencia) <= 80)`,
+    ),
+  ],
+);
+
+/** Sessão do cliente no aparelho. Guarda só o hash do token (o token fica no cookie). */
+export const sessoesClientes = sqliteTable(
+  "sessoes_clientes",
+  {
+    tokenHash: text("token_hash").primaryKey(),
+    clienteId: integer("cliente_id")
+      .notNull()
+      .references(() => clientes.id, { onDelete: "cascade" }),
+    expiraEm: text("expira_em").notNull(),
+    criadoEm: criadoEm(),
+  },
+  (t) => [
+    index("sessoes_clientes_cliente_ix").on(t.clienteId),
+    index("sessoes_clientes_expira_ix").on(t.expiraEm),
+    check(
+      "sessoes_clientes_hash_ck",
+      sql`length(token_hash) = 64 and token_hash not glob '*[^0-9a-f]*'`,
+    ),
+  ],
+);
+
 export const pedidos = sqliteTable(
   "pedidos",
   {
@@ -225,6 +296,8 @@ export const pedidos = sqliteTable(
       .notNull()
       .default("novo"),
     mesaId: integer("mesa_id").references(() => mesas.id, { onDelete: "restrict" }),
+    /** Conta do cliente (quando pediu logado). Apagar a conta só desliga o vínculo. */
+    clienteId: integer("cliente_id").references(() => clientes.id, { onDelete: "set null" }),
     clienteNome: text("cliente_nome"),
     clienteTelefone: text("cliente_telefone"),
     endereco: text("endereco"),
@@ -253,6 +326,7 @@ export const pedidos = sqliteTable(
       .on(t.criadoEm)
       .where(sql`anonimizado_em is null`),
     index("pedidos_mesa_ix").on(t.mesaId),
+    index("pedidos_cliente_ix").on(t.clienteId, t.criadoEm),
     index("pedidos_zona_ix").on(t.zonaId),
     check(
       "pedidos_codigo_ck",

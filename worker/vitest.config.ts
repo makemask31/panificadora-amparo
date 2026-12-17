@@ -20,6 +20,9 @@ export default defineConfig({
           AMBIENTE: "desenvolvimento",
           // Segredo falso: os testes simulam a resposta do Turnstile (sem rede).
           TURNSTILE_SECRET: "segredo-de-teste",
+          // Login com Google de teste: o token e as chaves do Google são simulados nos testes.
+          GOOGLE_CLIENT_ID: "123456789-teste.apps.googleusercontent.com",
+          GOOGLE_CLIENT_SECRET: "segredo-google-de-teste",
         },
       },
     })),

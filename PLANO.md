@@ -193,6 +193,12 @@ Precisamos do modelo da impressora e de como ela se conecta (USB, rede ou Blueto
   pronto), aviso sonoro, atualização a cada 8 s, impressão automática pela impressora padrão do Windows com o
   Chrome em `--kiosk-printing` (sem programa extra), 1ª via reservada no servidor (nunca imprime em dobro),
   reimpressão com limite e auditoria, comanda 58/80 mm com dados mínimos. Instalação: `docs/COZINHA.md`.
+- **Botão de WhatsApp do cliente no painel — 11/12/2026.** Conversa aberta com saudação pronta (avisa quando
+  o pedido está pronto).
+- **Fase 6 · Área do cliente — 17/12/2026.** Login com Google (OIDC no servidor, PKCE, sessão em cookie
+  `__Host-` HttpOnly, só o hash no banco), "Minha conta" com pedidos e andamento atualizando sozinho, "Pedir de
+  novo" com os preços de hoje, até 5 endereços salvos que preenchem o pedido, perfil e exclusão da conta (LGPD).
+  Ativação: `docs/DEPLOY.md`, seção 6.1.
 
 ## 10. O que precisamos da padaria (sem isso fica "a configurar")
 

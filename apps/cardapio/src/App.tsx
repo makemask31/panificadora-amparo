@@ -1,6 +1,13 @@
-import { TOKEN_MESA, type Cardapio, type Produto } from "@amparo/shared";
+import {
+  TOKEN_MESA,
+  type Cardapio,
+  type Conta,
+  type PedidoCliente,
+  type Produto,
+} from "@amparo/shared";
 import { useCallback, useEffect, useMemo, useReducer, useState } from "react";
 import { Aviso, type AvisoAtual } from "./components/Aviso";
+import { MinhaConta } from "./features/conta/MinhaConta";
 import { Abertura } from "./features/menu/Abertura";
 import { Cabecalho } from "./features/menu/Cabecalho";
 import { Categoria } from "./features/menu/Categoria";
@@ -12,6 +19,7 @@ import { GavetaPedido, type MesaAtual } from "./features/pedido/GavetaPedido";
 import { GavetaSacola } from "./features/pedido/GavetaSacola";
 import { FaixaReels, FeedReels } from "./features/reels/Reels";
 import { buscarCardapio, buscarMesa } from "./lib/api";
+import { buscarConta, refazerPedido } from "./lib/conta";
 import {
   carregarSacolaSalva,
   montarLinhas,
@@ -22,7 +30,25 @@ import {
 } from "./lib/sacola";
 
 type Estado = { tipo: "carregando" } | { tipo: "erro" } | { tipo: "pronto"; cardapio: Cardapio };
-type GavetaAberta = "sacola" | "pedido" | null;
+type GavetaAberta = "sacola" | "pedido" | "conta" | null;
+
+/**
+ * Volta do login com Google (/?login=...): lido uma vez, antes do React, e tirado da barra
+ * de endereço (não fica no histórico nem em link compartilhado).
+ */
+const TEXTO_LOGIN: Record<string, string> = {
+  ok: "Você entrou na sua conta.",
+  cancelado: "Login cancelado.",
+  erro: "Não foi possível entrar agora. Tente de novo.",
+  indisponivel: "As contas ainda não estão disponíveis.",
+  espere: "Muitas tentativas seguidas. Espere um minuto.",
+};
+const RETORNO_LOGIN = (() => {
+  const valor = new URLSearchParams(window.location.search).get("login");
+  if (valor === null) return null;
+  window.history.replaceState(null, "", "/");
+  return { ok: valor === "ok", texto: TEXTO_LOGIN[valor] ?? TEXTO_LOGIN.erro ?? "" };
+})();
 
 const CHAVE_ABERTURA = "amparo:abertura:v1";
 const CHAVE_MESA = "amparo:mesa:v1";
@@ -61,9 +87,13 @@ export function App() {
   const [convidar, setConvidar] = useState(false);
   const [itens, despachar] = useReducer(reduzirSacola, undefined, carregarSacolaSalva);
   const [produtoAberto, setProdutoAberto] = useState<Produto | null>(null);
-  const [gaveta, setGaveta] = useState<GavetaAberta>(null);
+  const [gaveta, setGaveta] = useState<GavetaAberta>(RETORNO_LOGIN?.ok ? "conta" : null);
   const [reelInicio, setReelInicio] = useState<number | null>(null);
-  const [aviso, setAviso] = useState<AvisoAtual | null>(null);
+  const [aviso, setAviso] = useState<AvisoAtual | null>(
+    RETORNO_LOGIN ? { id: 1, texto: RETORNO_LOGIN.texto } : null,
+  );
+  const [conta, setConta] = useState<Conta | null>(null);
+  const [versaoConta, setVersaoConta] = useState(0);
   const [ativa, setAtiva] = useState<string | null>(null);
   const [mesa, setMesa] = useState<MesaAtual | null>(null);
   const [mesaInvalida, setMesaInvalida] = useState(false);
@@ -111,6 +141,22 @@ export function App() {
   useEffect(() => {
     salvarSacola(itens);
   }, [itens]);
+
+  // Conta do cliente (cookie HttpOnly): recarrega quando algo muda (login, perfil, sair).
+  const loginGoogle = estado.tipo === "pronto" && estado.cardapio.loja.loginGoogle;
+  useEffect(() => {
+    if (!loginGoogle) return;
+    const controle = new AbortController();
+    buscarConta(controle.signal)
+      .then(setConta)
+      .catch(() => undefined);
+    return () => {
+      controle.abort();
+    };
+  }, [loginGoogle, versaoConta]);
+  const atualizarConta = useCallback(() => {
+    setVersaoConta((n) => n + 1);
+  }, []);
 
   const cardapio = estado.tipo === "pronto" ? estado.cardapio : null;
   const categorias = useMemo(
@@ -180,6 +226,19 @@ export function App() {
     }
   }, [abertura, convidar]);
 
+  const pedirDeNovo = useCallback(
+    (pedido: PedidoCliente) => {
+      const { itens: novos, faltaram } = refazerPedido(pedido, produtos);
+      for (const item of novos) despachar({ tipo: "adicionar", ...item });
+      const partes = [];
+      if (novos.length > 0) partes.push("Itens adicionados à sacola, com os preços de hoje.");
+      if (faltaram.length > 0) partes.push(`Não estão disponíveis: ${faltaram.join(", ")}.`);
+      setAviso({ id: Date.now(), texto: partes.join(" ") });
+      if (novos.length > 0) setGaveta("sacola");
+    },
+    [produtos],
+  );
+
   const fecharAviso = useCallback(() => {
     setAviso(null);
   }, []);
@@ -194,8 +253,12 @@ export function App() {
       <Cabecalho
         quantidade={quantidade}
         mesaNumero={mesa?.numero ?? null}
+        logado={loginGoogle ? conta !== null : null}
         aoAbrirSacola={() => {
           setGaveta("sacola");
+        }}
+        aoAbrirConta={() => {
+          setGaveta("conta");
         }}
       />
       {categorias.length > 0 && <Chips categorias={categorias} ativa={ativa} aoEscolher={irPara} />}
@@ -330,6 +393,12 @@ export function App() {
       />
       {cardapio && (
         <GavetaPedido
+          // Logou ou saiu: o formulário recomeça já com os dados da conta.
+          key={conta?.cliente.email ?? "sem-conta"}
+          conta={conta}
+          aoAbrirConta={() => {
+            setGaveta("conta");
+          }}
           aberta={gaveta === "pedido"}
           linhas={linhas}
           loja={cardapio.loja}
@@ -340,11 +409,24 @@ export function App() {
           }}
           aoConcluir={() => {
             despachar({ tipo: "limpar" });
+            atualizarConta();
           }}
           aoSairDaMesa={() => {
             setMesa(null);
             gravarArmazenado(CHAVE_MESA, null);
           }}
+        />
+      )}
+      {loginGoogle && cardapio && (
+        <MinhaConta
+          aberta={gaveta === "conta"}
+          conta={conta}
+          zonas={cardapio.zonasEntrega}
+          aoFechar={() => {
+            setGaveta(null);
+          }}
+          aoMudar={atualizarConta}
+          aoPedirDeNovo={pedirDeNovo}
         />
       )}
       <FeedReels

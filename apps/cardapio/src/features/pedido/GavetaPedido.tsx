@@ -1,6 +1,7 @@
 import {
   LIMITES_PEDIDO,
   formatarPreco,
+  type Conta,
   type Loja,
   type PedidoResposta,
   type ZonaEntrega,
@@ -9,6 +10,7 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Gaveta } from "../../components/Gaveta";
 import { Turnstile } from "../../components/Turnstile";
 import { ErroEnvio, enviarPedido } from "../../lib/api";
+import { telefoneLegivel } from "../../lib/conta";
 import {
   linkWhatsAppOuNulo,
   montarAvisoWhatsApp,
@@ -32,6 +34,9 @@ interface Props {
   loja: Loja;
   zonas: ZonaEntrega[];
   mesa: MesaAtual | null;
+  /** Cliente logado: nome, telefone e endereços salvos já preenchem o pedido. */
+  conta: Conta | null;
+  aoAbrirConta: () => void;
   aoFechar: () => void;
   aoConcluir: () => void;
   aoSairDaMesa: () => void;
@@ -54,13 +59,15 @@ export function GavetaPedido({
   loja,
   zonas,
   mesa,
+  conta,
+  aoAbrirConta,
   aoFechar,
   aoConcluir,
   aoSairDaMesa,
 }: Props) {
   const [dados, setDados] = useState<DadosPedido>({
-    nome: "",
-    telefone: "",
+    nome: conta?.cliente.nome ?? "",
+    telefone: telefoneLegivel(conta?.cliente.telefone ?? null),
     tipo: "retirada",
     zonaId: null,
     endereco: "",
@@ -82,7 +89,9 @@ export function GavetaPedido({
     endereco: useId(),
     referencia: useId(),
     quando: useId(),
+    salvo: useId(),
   };
+  const enderecosSalvos = conta?.enderecos ?? [];
 
   // Mudou a sacola: é outro pedido, outra chave de idempotência.
   useEffect(() => {
@@ -190,6 +199,19 @@ export function GavetaPedido({
               ? `Seu pedido já foi para a cozinha. É só aguardar na mesa ${String(pedido.mesaNumero ?? "")}.`
               : "A Panificadora Amparo vai confirmar valores e prazo pelo telefone que você informou."}
           </p>
+          {conta && (
+            <button
+              type="button"
+              className="link-botao concluido__conta"
+              onClick={() => {
+                setConcluido(null);
+                chave.current = crypto.randomUUID();
+                aoAbrirConta();
+              }}
+            >
+              Acompanhar o pedido em Minha conta
+            </button>
+          )}
           <dl className="totais">
             {pedido.taxaEntregaCentavos > 0 && (
               <div>
@@ -343,6 +365,42 @@ export function GavetaPedido({
 
         {tipo === "entrega" && (
           <>
+            {enderecosSalvos.length > 0 && (
+              <>
+                <label className="campo__rotulo" htmlFor={ids.salvo}>
+                  Endereço salvo <small>opcional</small>
+                </label>
+                <select
+                  id={ids.salvo}
+                  className="campo"
+                  defaultValue=""
+                  onChange={(e) => {
+                    const escolhido = enderecosSalvos.find((s) => s.id === Number(e.target.value));
+                    if (!escolhido) return;
+                    const zonaExiste = zonas.some((z) => z.id === escolhido.zonaId);
+                    setDados((atual) => ({
+                      ...atual,
+                      zonaId: zonaExiste ? escolhido.zonaId : null,
+                      endereco: escolhido.endereco,
+                      referencia: escolhido.referencia ?? "",
+                    }));
+                    setErros((atual) => {
+                      const resto = { ...atual };
+                      delete resto.zonaId;
+                      delete resto.endereco;
+                      return resto;
+                    });
+                  }}
+                >
+                  <option value="">Escolher um endereço salvo</option>
+                  {enderecosSalvos.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.apelido} · {s.endereco}
+                    </option>
+                  ))}
+                </select>
+              </>
+            )}
             <label className="campo__rotulo" htmlFor={ids.zonaId}>
               Bairro
             </label>
@@ -445,7 +503,10 @@ export function GavetaPedido({
 
         <p className="dica">
           Seus dados vão só para a Panificadora Amparo, para preparar e confirmar este pedido, e são
-          apagados depois de 90 dias. Quer apagar antes? É só pedir para a padaria.
+          apagados depois de 90 dias.{" "}
+          {conta
+            ? "Este pedido fica em Minha conta, para você acompanhar."
+            : "Quer apagar antes? É só pedir para a padaria."}
         </p>
 
         <p className="campo__erro" role="alert">

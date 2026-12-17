@@ -25,7 +25,9 @@ export const cabecalhosSeguranca = defineMiddleware<AppEnv>(async (c, next) => {
   // Nada do painel (inclusive 403 e redirecionamentos) pode ficar em cache compartilhado.
   const ehPainel = caminho === "/admin" || caminho.startsWith("/admin/");
   const ehApiPainel = caminho === "/api/admin" || caminho.startsWith("/api/admin/");
-  if ((ehPainel && !caminho.startsWith("/admin/assets/")) || ehApiPainel) {
+  // A área do cliente também: dados pessoais nunca em cache.
+  const ehConta = caminho === "/api/conta" || caminho.startsWith("/api/conta/");
+  if ((ehPainel && !caminho.startsWith("/admin/assets/")) || ehApiPainel || ehConta) {
     resposta.headers.set("Cache-Control", "no-store");
   }
   c.res = resposta;

@@ -60,6 +60,8 @@ export const lojaSchema = z.object({
     .string()
     .regex(/^[0-9A-Za-z_-]{10,100}$/)
     .nullable(),
+  /** "Entrar com Google" configurado (área do cliente disponível). */
+  loginGoogle: z.boolean(),
 });
 
 /** Bairros atendidos e a taxa de cada um (cadastrados pela padaria no painel). */

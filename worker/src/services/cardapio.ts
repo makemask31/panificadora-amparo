@@ -19,7 +19,7 @@ import {
  */
 export async function carregarCardapio(
   db: Db,
-  publico: { turnstileSiteKey: string | null },
+  publico: { turnstileSiteKey: string | null; loginGoogle: boolean },
 ): Promise<Cardapio> {
   const [linhasCategorias, linhasProdutos, linhasOpcoes, linhasReels, linhasConfig, linhasZonas] =
     await db.batch([
@@ -133,6 +133,7 @@ export async function carregarCardapio(
       whatsapp: WHATSAPP.test(whatsapp) ? whatsapp : null,
       pedidoMinimoCentavos: centavosValidos(minimo) && minimo > 0 ? minimo : null,
       turnstileSiteKey: publico.turnstileSiteKey,
+      loginGoogle: publico.loginGoogle,
     },
     zonasEntrega: linhasZonas,
     // Vídeo de produto pausado/excluído continua no feed, mas sem o botão "pedir este".

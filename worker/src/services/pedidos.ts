@@ -11,7 +11,7 @@ import {
 } from "@amparo/shared";
 import { and, eq, sql } from "drizzle-orm";
 import type { Db } from "../db/cliente";
-import { mesas, pedidoItens, pedidos } from "../db/schema";
+import { clientes, mesas, pedidoItens, pedidos } from "../db/schema";
 import { carregarCardapio } from "./cardapio";
 
 /** Erro que pode ser mostrado ao cliente (nada interno vaza). */
@@ -83,11 +83,12 @@ interface ItemCalculado {
 export async function criarPedido(
   db: Db,
   entrada: PedidoEntrada,
+  clienteId: number | null = null,
 ): Promise<{ resposta: PedidoResposta; novo: boolean }> {
   const repetido = await resumoExistente(db, entrada.chaveIdempotencia);
   if (repetido) return { resposta: repetido, novo: false };
 
-  const cardapio = await carregarCardapio(db, { turnstileSiteKey: null });
+  const cardapio = await carregarCardapio(db, { turnstileSiteKey: null, loginGoogle: false });
   const produtos = new Map(cardapio.categorias.flatMap((c) => c.produtos.map((p) => [p.id, p])));
 
   const itens: ItemCalculado[] = entrada.itens.map((item) => {
@@ -187,6 +188,7 @@ export async function criarPedido(
           chaveIdempotencia: entrada.chaveIdempotencia,
           tipo: entrada.tipo,
           mesaId,
+          clienteId,
           clienteNome: dados.nome,
           clienteTelefone: dados.telefone,
           endereco: dados.endereco,
@@ -210,6 +212,18 @@ export async function criarPedido(
             totalCentavos: item.total,
           }),
         ),
+        // Conta do cliente: o 1º pedido completa nome e telefone que ainda estavam vazios.
+        ...(clienteId === null
+          ? []
+          : [
+              db
+                .update(clientes)
+                .set({
+                  nome: sql`coalesce(${clientes.nome}, ${dados.nome})`,
+                  telefone: sql`coalesce(${clientes.telefone}, ${dados.telefone})`,
+                })
+                .where(eq(clientes.id, clienteId)),
+            ]),
       ]);
       return {
         resposta: {

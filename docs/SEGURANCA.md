@@ -134,3 +134,25 @@ passa por `exigirMesmaOrigem` (CSRF) e vai para `auditoria_admin` (sem dados de 
 | Contorno de foco cortado, alvos de toque pequenos, título da aba fixo | a11y     | Corrigido                                                                                     |
 | Vídeo sem legenda (WCAG 1.2.2)                                        | a11y     | Painel pede confirmação e marca "Sem legenda"; legenda obrigatória fica a critério da padaria |
 | Range inválido não vira 416; dois donos podem se bloquear             | security | Aceito (baixo): R2 valida o Range; dono recupera pelo D1                                      |
+
+## Fase 6 · Área do cliente (login com Google)
+
+Revisões ECC (segurança e acessibilidade): nada crítico, alto ou bloqueador.
+
+| Achado                                                   | Nível           | O que foi feito                                               |
+| -------------------------------------------------------- | --------------- | ------------------------------------------------------------- |
+| Volta do Google sem limite (custa chamada externa)       | Médio           | Limite próprio também em `/google/retorno`                    |
+| Login dividia o limite dos pedidos (Wi-Fi compartilhado) | Médio           | Binding separado `LIMITE_LOGIN` (10/min por rede)             |
+| Apagar conta: checagem e exclusão separadas (corrida)    | Médio           | Uma operação só, com `NOT EXISTS` de pedido aberto            |
+| Chamada ao Google sem tempo limite                       | Baixo           | `AbortSignal.timeout` no token e `timeoutDuration` nas chaves |
+| Comparação do `state`                                    | Baixo           | Tempo constante                                               |
+| Sessões sem teto por cliente                             | Baixo           | Máximo de 10 aparelhos; as mais antigas saem                  |
+| Perfil completado com dados do pedido                    | Baixo (aceito)  | Telefone nunca é usado para login ou recuperação              |
+| Foco perdido ao abrir/fechar formulários e ao sair       | Sério (a11y)    | Foco no 1º campo, no título ou em "Entrar com Google"         |
+| Erros de endereço e perfil sem ligação ao campo          | Sério (a11y)    | `aria-invalid` + `aria-describedby`, foco no 1º erro          |
+| Troca de seção por rádios                                | Moderado (a11y) | Botões com `aria-pressed` e títulos por seção                 |
+| `window.confirm` para apagar                             | Moderado (a11y) | Aceito por ora (funciona com leitor de tela)                  |
+
+Princípios mantidos: login só no servidor (PKCE, `state`, `nonce`, `id_token` verificado), cliente identificado
+pelo `sub` do Google (não pelo e-mail), sessão em cookie `__Host-` HttpOnly/Secure/Lax com só o hash no banco,
+toda alteração exige a mesma origem, e cada cliente só enxerga os próprios dados (testado).

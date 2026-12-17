@@ -3,7 +3,9 @@ import { criarDb } from "./db/cliente";
 import { exigirAcesso } from "./middleware/acesso";
 import { cabecalhosSeguranca } from "./middleware/seguranca";
 import { rotasAdmin } from "./routes/admin";
+import { rotasConta } from "./routes/conta";
 import { rotasPublicas } from "./routes/publico";
+import { limparSessoesVencidas } from "./services/contas";
 import { anonimizarPedidosAntigos } from "./services/lgpd";
 import { servirMidia } from "./services/midia";
 import type { AppEnv } from "./tipos";
@@ -22,6 +24,7 @@ app.use("/admin", exigirAcesso);
 app.use("/admin/*", exigirAcesso);
 
 app.route("/api/admin", rotasAdmin);
+app.route("/api/conta", rotasConta);
 app.route("/api", rotasPublicas);
 app.all("/api/*", (c) => c.json({ erro: "nao_encontrado" }, 404));
 
@@ -81,6 +84,7 @@ export default {
   fetch: app.fetch,
   // Cron diário (wrangler.jsonc → triggers): apaga dados pessoais de pedidos antigos (LGPD).
   scheduled(_evento, env, ctx) {
-    ctx.waitUntil(anonimizarPedidosAntigos(criarDb(env.DB)));
+    const db = criarDb(env.DB);
+    ctx.waitUntil(Promise.all([anonimizarPedidosAntigos(db), limparSessoesVencidas(db)]));
   },
 } satisfies ExportedHandler<Env>;
