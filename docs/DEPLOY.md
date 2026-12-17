@@ -74,14 +74,19 @@ no painel (Fase 3); até lá, não cadastre mesas à mão.
 
 ## 6. Painel: Cloudflare Access
 
-1. **Zero Trust → Access → Applications → Add → Self-hosted.**
-2. Domínio do cardápio com os caminhos `/admin` e `/api/admin`.
-3. Política: só os e-mails da equipe da padaria (login por código no e-mail ou Google).
-4. Copie o **Application Audience (AUD) tag** e o domínio da equipe (`<equipe>.cloudflareaccess.com`).
-5. Preencha `ACCESS_TEAM_DOMAIN` e `ACCESS_AUD` em `vars` no `wrangler.jsonc` (não são segredos) e faça o deploy.
-   Não use o painel do Worker para isso: cada deploy sobrescreve as variáveis com as do `wrangler.jsonc`.
+O painel roda num **Worker só dele**, com o mesmo código e o mesmo banco: `wrangler.painel.jsonc`
+(endereço `panificadora-amparo-painel.<conta>.workers.dev`). No `workers.dev` o Access só protege o Worker
+inteiro; por isso o cardápio (`wrangler.jsonc`, `SITE=cardapio`) não responde `/admin`, e o Worker do painel
+(`SITE=painel`) fica todo atrás do Access.
 
-Enquanto essas variáveis estiverem vazias, o painel fica fechado para todo mundo (falha fechada).
+1. **Workers & Pages → panificadora-amparo-painel → Access**: ligue o Access em **All traffic**.
+2. Política: só os e-mails da equipe da padaria.
+3. Copie o **AUD tag** para `ACCESS_AUD` em `wrangler.painel.jsonc` e faça o deploy do painel:
+   `npx wrangler deploy --config wrangler.painel.jsonc`.
+4. **Nunca** ligue o Access no Worker do cardápio (`panificadora-amparo`): o cardápio e o login dos clientes
+   precisam ficar abertos.
+
+Enquanto `ACCESS_AUD` estiver vazio, o painel fica fechado para todo mundo (falha fechada).
 `DEV_ADMIN_BYPASS` deve ficar vazio em produção; mesmo preenchido, só vale em `localhost`.
 Nunca rode `wrangler dev` com `--ip 0.0.0.0` numa rede que não seja sua (alguém na rede poderia se passar por `localhost`).
 
@@ -122,8 +127,7 @@ Enquanto `GOOGLE_CLIENT_ID` estiver vazio, o botão de conta nem aparece no card
    npx wrangler secret put GOOGLE_CLIENT_SECRET
    ```
 
-8. Faça o deploy. O Cloudflare Access precisa proteger **só** `/admin*` e `/api/admin*`: se ele cobrir o site
-   inteiro, a volta do Google (`/api/conta/google/retorno`) também cai no login da Cloudflare.
+8. Faça o deploy. O Access fica só no Worker do painel: no do cardápio ele bloquearia a volta do Google.
 
 Como funciona: o login acontece no servidor (código + PKCE + `state` + `nonce`; o `id_token` do Google é
 conferido com as chaves públicas dele). A sessão fica num cookie `__Host-` HttpOnly de 30 dias e o banco guarda

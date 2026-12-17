@@ -1,0 +1,55 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "panificadora-amparo-painel",
+  "main": "worker/src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true },
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": true,
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "panificadora-amparo",
+      // Trocar pelo id real depois de `npx wrangler d1 create panificadora-amparo` (ver docs/DEPLOY.md).
+      "database_id": "941f906a-e565-4c4c-af1d-1845c36a00bd",
+      "migrations_dir": "db/migrations",
+    },
+  ],
+  // Fotos, vídeos e legendas enviados pelo painel. Criar antes do deploy:
+  // `npx wrangler r2 bucket create panificadora-amparo-midia` (ver docs/DEPLOY.md).
+  "r2_buckets": [{ "binding": "MIDIA", "bucket_name": "panificadora-amparo-midia" }],
+  // Limite de envio de pedidos por IP (anti-abuso). O período só pode ser 10 ou 60 s.
+  "ratelimits": [
+    {
+      "name": "LIMITE_PEDIDOS",
+      "namespace_id": "1001",
+      "simple": { "limit": 5, "period": 60 },
+    },
+    // Login dos clientes (ida e volta do Google), separado dos pedidos: Wi-Fi compartilhado não trava.
+    {
+      "name": "LIMITE_LOGIN",
+      "namespace_id": "1002",
+      "simple": { "limit": 10, "period": 60 },
+    },
+  ],
+  // A limpeza diária (LGPD) roda só no Worker do cardápio.
+  "vars": {
+    // Worker do PAINEL (mesmo código e mesmo banco do cardápio). Ligar o Cloudflare Access em
+    // "All traffic" neste Worker e copiar o AUD tag para cá (ver docs/DEPLOY.md, seção 6).
+    "SITE": "painel",
+    "ACCESS_TEAM_DOMAIN": "caioscalari1.cloudflareaccess.com",
+    "ACCESS_AUD": "",
+    // Só tem efeito em localhost. Em produção fica vazio.
+    "DEV_ADMIN_BYPASS": "",
+    // Chave PÚBLICA do Turnstile. A chave secreta vai como secret: `npx wrangler secret put TURNSTILE_SECRET`.
+    // Sem as duas, a API recusa pedidos fora de localhost (falha fechada).
+    "TURNSTILE_SITE_KEY": "",
+    // "desenvolvimento" só no .dev.vars. Em produção, nenhum atalho local funciona.
+    "AMBIENTE": "producao",
+    "GOOGLE_CLIENT_ID": "",
+  },
+}

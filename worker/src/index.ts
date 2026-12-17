@@ -18,6 +18,30 @@ const app = new Hono<AppEnv>();
 
 app.use("*", cabecalhosSeguranca);
 
+/**
+ * Cardápio e painel são publicados em Workers separados com o mesmo código (SITE no wrangler):
+ * no workers.dev o Cloudflare Access só protege o Worker inteiro. Assim o painel fica atrás do Access
+ * no endereço dele, e o cardápio público nem responde /admin. Em desenvolvimento, os dois juntos.
+ */
+const ehPainel = (caminho: string) =>
+  caminho === "/admin" ||
+  caminho.startsWith("/admin/") ||
+  caminho === "/api/admin" ||
+  caminho.startsWith("/api/admin/");
+
+app.use("*", async (c, next) => {
+  const site: string = c.env.AMBIENTE === "desenvolvimento" ? "" : c.env.SITE;
+  const caminho = new URL(c.req.url).pathname;
+  if (site === "cardapio" && ehPainel(caminho)) return c.text("Não encontrado.", 404);
+  if (site === "painel" && !ehPainel(caminho)) {
+    if (caminho === "/") return c.redirect("/admin/", 302);
+    if (caminho.startsWith("/api/")) return c.json({ erro: "nao_encontrado" }, 404);
+    // Fotos do R2 passam pela rota /media; o resto (imagens do cardápio) vem dos arquivos estáticos.
+    if (!caminho.startsWith("/media/")) return c.env.ASSETS.fetch(c.req.raw);
+  }
+  await next();
+});
+
 // Tudo do painel exige Cloudflare Access, inclusive os arquivos do /admin.
 app.use("/api/admin/*", exigirAcesso);
 app.use("/admin", exigirAcesso);

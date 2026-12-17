@@ -39,9 +39,11 @@
   // Todo dia às 06:00 UTC: apaga dados pessoais de pedidos com mais de 90 dias (LGPD).
   "triggers": { "crons": ["0 6 * * *"] },
   "vars": {
-    // Cloudflare Access (Fase 3). Vazio = painel fechado para todos (falha fechada).
-    "ACCESS_TEAM_DOMAIN": "caioscalari1.cloudflareaccess.com",
-    "ACCESS_AUD": "dc17627dcb24b7619c44af1eb1dc50156b49c4caae2a8eee42493ca617fa674e",
+    // Este Worker é o cardápio público: /admin nem responde aqui. O painel é o Worker de
+    // wrangler.painel.jsonc, protegido inteiro pelo Cloudflare Access.
+    "SITE": "cardapio",
+    "ACCESS_TEAM_DOMAIN": "",
+    "ACCESS_AUD": "",
     // Só tem efeito em localhost. Em produção fica vazio.
     "DEV_ADMIN_BYPASS": "",
     // Chave PÚBLICA do Turnstile. A chave secreta vai como secret: `npx wrangler secret put TURNSTILE_SECRET`.
