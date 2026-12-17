@@ -42,7 +42,7 @@
     // "All traffic" neste Worker e copiar o AUD tag para cá (ver docs/DEPLOY.md, seção 6).
     "SITE": "painel",
     "ACCESS_TEAM_DOMAIN": "caioscalari1.cloudflareaccess.com",
-    "ACCESS_AUD": "",
+    "ACCESS_AUD": "2a8d35a105b235a8312da1d9b34bf9913a02bb6cd5762395ada473d2eb2f0b90",
     // Só tem efeito em localhost. Em produção fica vazio.
     "DEV_ADMIN_BYPASS": "",
     // Chave PÚBLICA do Turnstile. A chave secreta vai como secret: `npx wrangler secret put TURNSTILE_SECRET`.

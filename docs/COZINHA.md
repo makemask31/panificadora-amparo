@@ -15,7 +15,7 @@ usa o driver da impressora e o Chrome.
 Crie um atalho na área de trabalho com este destino (troque o domínio):
 
 ```
-"C:\Program Files\Google\Chrome\Application\chrome.exe" --kiosk-printing --app=https://SEU-DOMINIO/admin/#cozinha
+"C:\Program Files\Google\Chrome\Application\chrome.exe" --kiosk-printing --app=https://panificadora-amparo-painel.caioscalari1.workers.dev/admin/#cozinha
 ```
 
 `--kiosk-printing` faz o Chrome imprimir direto na impressora padrão, sem abrir a janela de impressão.
